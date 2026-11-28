@@ -1,11 +1,60 @@
-# Electron adapter
+# @periscopiq/electron
 
-This package wraps an initialized `@periscopiq/web` client; it has no runtime dependencies or
-native storage. Configure the Web SDK with a coarse platform from
-`detectElectronPlatform(process.platform)` and `deviceClass: "desktop"`, then pass its API to
-`createElectronAnalytics`. Supply `osMajor` from an app-controlled coarse build setting; never
-read a device identifier, raw OS version, IP or user-agent string.
+Electron adapter for the PeriscopIQ Web SDK. PeriscopIQ is privacy-first app analytics:
+Zero-ID is the default mode (no identifier is read, stored or derived), with an optional
+server-approved Anonymous Cohort mode in SDKs that support it. **This adapter supports Zero-ID
+only.**
 
-`funnelStep(funnel, step)` emits `funnel.<funnel>.<step>` as an ordinary event. Both values must
-be static, schema-valid event-name tokens. Buffers, retries and opt-out behavior belong to the
-Web SDK and remain volatile in Zero-ID mode.
+It wraps an initialized `@periscopiq/web` client and reports only coarse platform context. It has
+no runtime dependencies and no persistent storage; batching, retries and opt-out belong to the Web
+SDK, and the app persists any opt-out preference.
+
+## Install
+
+Not yet published to npm, and neither is its peer dependency `@periscopiq/web` (>=0.1.0). Until
+then, install from source:
+
+```sh
+git clone https://github.com/periscopiq/periscopiq-electron.git
+cd periscopiq-electron
+npm ci && npm run build
+npm pack   # then install the resulting tarball in your app
+```
+
+## Usage
+
+```ts
+import { init, view, feature, event, value, flush, optOut, optIn } from "@periscopiq/web";
+import { createElectronAnalytics, detectElectronPlatform } from "@periscopiq/electron";
+
+init({
+  appId: "app_YOUR_APP_ID",
+  ingestKey: "YOUR_PUBLIC_INGEST_KEY",
+  appVersion: "1.0.0",
+  platform: detectElectronPlatform(process.platform),
+  osMajor: 0, // coarse, app-configured; never a raw OS version
+  deviceClass: "desktop",
+  locale: "en-US",
+});
+const analytics = createElectronAnalytics({ view, feature, event, value, flush, optOut, optIn });
+
+analytics.view("home");
+analytics.funnelStep("onboarding", "complete"); // emits funnel.onboarding.complete
+```
+
+Event names must be static and match `^[a-z][a-z0-9_.]{0,63}$`. Never send personal data,
+identifiers, free text or raw URLs as names or parameters.
+
+## Development
+
+```sh
+npm ci
+npm run typecheck
+npm test   # builds, then runs node:test
+```
+
+Documentation: https://docs.periscopiq.com
+
+## Licence
+
+MIT, Copyright (c) 2026 PeriscopIQ. See [LICENSE](LICENSE).

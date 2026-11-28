@@ -21,7 +21,9 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit",
+    "test": "npm run build && node --test test/index.test.mjs"
   },
   "publishConfig": {
     "access": "public",
@@ -31,6 +33,15 @@
     "@periscopiq/web": ">=0.1.0"
   },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@types/node": "^24.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/periscopiq/periscopiq-electron.git"
+  },
+  "homepage": "https://github.com/periscopiq/periscopiq-electron#readme",
+  "bugs": {
+    "url": "https://github.com/periscopiq/periscopiq-electron/issues"
   }
 }
