@@ -1,0 +1,50 @@
+{
+  "$comment": "Input for scripts/generate-sdk-agent-guide.mjs. Do not edit generated AGENTS.md or llms.txt.",
+  "sdk": "electron",
+  "title": "PeriscopIQ Electron SDK (@periscopiq/electron)",
+  "platform": "Electron / TypeScript",
+  "package": "@periscopiq/electron",
+  "summary": "Zero-ID adapter for the PeriscopIQ Web SDK in Electron. It reports only coarse platform context and adds no persistent storage.",
+  "language": "ts",
+  "skipSnippetChecks": true,
+  "privacyModes": ["zero_id"],
+  "install": {
+    "commands": ["npm install @periscopiq/web @periscopiq/electron"],
+    "notes": [
+      "The npm package is not released yet; publishing requires the owner-enabled manual workflow.",
+      "The adapter has no runtime dependencies. The Web SDK owns batching, retries, opt-out and transport.",
+      "The application persists any opt-out preference. The SDK keeps events only in volatile memory."
+    ]
+  },
+  "configure": {
+    "function": "createElectronAnalytics",
+    "snippet": "import { init, view, feature, event, value, flush, optOut, optIn } from \"@periscopiq/web\";\nimport { createElectronAnalytics, detectElectronPlatform } from \"@periscopiq/electron\";\n\ninit({ appId: \"app_YOUR_APP_ID\", ingestKey: \"YOUR_PUBLIC_INGEST_KEY\", appVersion: \"1.0.0\", platform: detectElectronPlatform(process.platform), osMajor: 0, deviceClass: \"desktop\", locale: \"en-US\" });\nconst analytics = createElectronAnalytics({ view, feature, event, value, flush, optOut, optIn });",
+    "options": [
+      ["appId", "Required. App ID supplied by the app owner; never invent one."],
+      ["ingestKey", "Required. Write-only key supplied by the app owner; never commit it."],
+      ["appVersion", "Required. App version supplied by the integrator."],
+      ["platform", "Coarse `macos`, `windows` or `linux` value from `detectElectronPlatform`."],
+      ["osMajor", "Coarse OS major version from app configuration; never a raw OS version."],
+      ["deviceClass", "Use `desktop`."],
+      ["locale", "App-provided BCP 47 locale."]
+    ],
+    "notes": [
+      "Initialize the Web SDK once, then wrap its API with createElectronAnalytics.",
+      "Use only static event names and bounded parameters; do not send runtime identifiers."
+    ]
+  },
+  "methods": ["view", "feature", "event", "value", "flush", "optOut", "optIn"],
+  "extras": [
+    "Use funnelStep with static funnel and step names only; it emits a normal event.",
+    "The wrapper does not inspect user-agent strings or read identifiers."
+  ],
+  "examplePlan": {
+    "description": "A desktop game with static page and funnel events.",
+    "setup": "const analytics = createElectronAnalytics(client);",
+    "receiver": "analytics.",
+    "events": [
+      { "method": "view", "name": "game.level.one" },
+      { "method": "event", "name": "funnel.onboarding.complete" }
+    ]
+  }
+}
