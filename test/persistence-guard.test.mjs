@@ -6,15 +6,18 @@ import test from "node:test";
 
 const sourceDirectory = fileURLToPath(new URL("../src/", import.meta.url));
 const forbiddenPatterns = [
-  ["browser storage", /\b(?:localStorage|sessionStorage|indexedDB|openDatabase)\b/i],
+  [
+    "browser storage",
+    /\b(?:localStorage|sessionStorage|indexedDB|openDatabase|CacheStorage)\b|\bnavigator\s*\.\s*storage\b/i,
+  ],
   ["cookies", /\b(?:cookie|cookies|cookieStore)\b|\b(?:setCookie|getCookie|removeCookie)\s*\(/i],
   [
-    "persistent storage packages",
-    /\b(?:electron-store|electron-json-storage|electron-settings|AsyncStorage|localforage|Dexie|keytar|sqlite3?|better-sqlite3|leveldb|lowdb)\b/i,
+    "persistent storage APIs and packages",
+    /\b(?:electron-store|electron-json-storage|electron-settings|AsyncStorage|localforage|Dexie|keytar|sqlite3?|better-sqlite3|leveldb|lowdb|NSUserDefaults|UserDefaults|SharedPreferences|Keychain|Preferences)\b/i,
   ],
   [
     "filesystem writes",
-    /(?:from\s*|require\s*\()\s*["'](?:node:)?fs(?:\/promises)?["']|\b(?:writeFile|appendFile|createWriteStream|writeFileSync|appendFileSync)\s*\(/i,
+    /(?:from\s*|require\s*\(|import\s*\()\s*["'](?:node:)?fs(?:\/promises)?["']|\b(?:writeFile|appendFile|createWriteStream|writeFileSync|appendFileSync)\s*\(/i,
   ],
   [
     "persistent IPC stores",
@@ -44,9 +47,14 @@ test("persistence guard detects a planted forbidden snippet", () => {
   const plantedSnippet = [
     'localStorage.setItem("key", "value");',
     'ipcMain.handle("settings-store:write", handler);',
+    'UserDefaults.standard.set(value, forKey: "device");',
+    'import("node:fs/promises").then(({ writeFile }) => writeFile(path, data));',
+    'navigator.storage.persist();',
   ].join("\n");
   assert.deepEqual(findForbiddenPersistence(plantedSnippet), [
     "browser storage",
+    "persistent storage APIs and packages",
+    "filesystem writes",
     "persistent IPC stores",
   ]);
 });

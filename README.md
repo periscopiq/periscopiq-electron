@@ -47,10 +47,19 @@ identifiers, free text or raw URLs as names or parameters.
 
 ## App store privacy-label contribution
 
-**Draft — pending legal review; this describes this SDK's contribution only:** Product
-Interaction-style usage events are sent for analytics and are not used for tracking. This SDK
-uses no cookies or durable storage. Locale defaults to the web client's `navigator.language`.
-See the [privacy-label guidance](https://docs.periscopiq.com/privacy/privacy-labels/).
+**Draft — pending legal review; this describes this SDK's contribution only.** Confirm the full
+app's behavior and the Web SDK's behavior before using these disclosures:
+
+- **Apple App Privacy:** Product Interaction; Diagnostics only when the app has diagnostics enabled
+  and instruments diagnostic events. Data is **Not Linked to You** and **Not used for tracking**.
+- **Google Play Data safety:** App interactions; diagnostics only when enabled and instrumented.
+  Data is **not shared**, and this SDK reads or sends **no identifiers**.
+
+The adapter does not read a device locale or derive a region. The app supplies the Web SDK's
+`locale` context; use the app's device locale when available, preserving its language, script, and
+ISO 3166 alpha-2 region. Do not derive region from an IP address. If no such region is available,
+omit it so the service can use its edge-derived country. See the
+[privacy-label guidance](https://docs.periscopiq.com/privacy/privacy-labels/).
 
 ## Development
 
