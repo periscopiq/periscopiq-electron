@@ -45,6 +45,13 @@ analytics.funnelStep("onboarding", "complete"); // emits funnel.onboarding.compl
 Event names must be static and match `^[a-z][a-z0-9_.]{0,63}$`. Never send personal data,
 identifiers, free text or raw URLs as names or parameters.
 
+## App store privacy-label contribution
+
+**Draft — pending legal review; this describes this SDK's contribution only:** Product
+Interaction-style usage events are sent for analytics and are not used for tracking. This SDK
+uses no cookies or durable storage. Locale defaults to the web client's `navigator.language`.
+See the [privacy-label guidance](https://docs.periscopiq.com/privacy/privacy-labels/).
+
 ## Development
 
 ```sh
