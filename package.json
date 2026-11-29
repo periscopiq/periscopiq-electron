@@ -23,7 +23,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.build.json --noEmit",
-    "test": "npm run build && node --test test/index.test.mjs"
+    "test": "npm run build && node --test test/index.test.mjs test/persistence-guard.test.mjs"
   },
   "publishConfig": {
     "access": "public",
